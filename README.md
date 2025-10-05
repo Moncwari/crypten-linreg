@@ -1,4 +1,4 @@
-# crypten-linreg
+# crypten-linreg, выполнил Сидоров Евгений
 
 Обучение линейной регрессии в CrypTen.
 
