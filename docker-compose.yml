@@ -1,0 +1,63 @@
+version: "3.8"
+
+services:
+  worker1:
+    build: .
+    command: python -m worker call tasks.mpc:linreg
+    environment:
+      # communicator
+      - RENDEZVOUS=env://
+      - MASTER_ADDR=worker1
+      - MASTER_PORT=29500
+      - WORLD_SIZE=2
+      - RANK=0
+      # crypten
+      - CRYPTEN_PROVIDER_NAME=TTP
+      - PRECISION=16
+      # ml
+      - EPOCHS=30
+      - BATCH_SIZE=512
+      # logging
+      - LOGLEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - C:/aip/tink/crypten-linreg/data/worker1:/data/worker1
+
+  worker2:
+    build: .
+    command: python -m worker call tasks.mpc:linreg
+    environment:
+      # communicator
+      - RENDEZVOUS=env://
+      - MASTER_ADDR=worker1
+      - MASTER_PORT=29500
+      - WORLD_SIZE=2
+      - RANK=1
+      # crypten
+      - CRYPTEN_PROVIDER_NAME=TTP
+      - PRECISION=16
+      # ml
+      - EPOCHS=30
+      - BATCH_SIZE=512
+      # logging
+      - LOGLEVEL=INFO
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - C:/aip/tink/crypten-linreg/data/worker2:/data/worker2
+
+  ttp:
+    build: .
+    command: python -m worker call tasks.mpc:ttp
+    environment:
+      # communicator
+      - RENDEZVOUS=env://
+      - MASTER_ADDR=worker1
+      - MASTER_PORT=29500
+      - WORLD_SIZE=2
+      - RANK=2
+      # crypten
+      - CRYPTEN_PROVIDER_NAME=TTP
+      - PRECISION=16
+      # logging
+      - LOGLEVEL=ERROR
+      - PYTHONUNBUFFERED=1
