@@ -7,22 +7,34 @@ import crypten.nn as nn
 from crypten.nn.loss import MSELoss
 from crypten.optim import SGD
 from crypten.mpc.primitives import ArithmeticSharedTensor, BinarySharedTensor
+from crypten.mpc.provider import TTPServer
 
 from config import config
 from . import task
 
 def init():
+    logging.debug("Before crypten.init()")
     crypten.init()
+    logging.debug("After crypten.init()")
     comm.get().set_verbosity(True)
     crypten.encoder.set_default_precision(config.PRECISION)
 
 @task("ttp")
 def ttp():
-    crypten.mpc.provider.TTPServer()
+    logging.debug("TTPServer starting...")
+    init()
+    
+    try:
+        TTPServer()
+        logging.debug("TTPServer started successfully")
+    except Exception as e:
+        logging.error(f"TTPServer failed with error: {str(e)}")
+    logging.debug("TTPServer process completed")
 
 @task("mul")
 def mul():
     init()
+    logging.debug("Crypten initialized successfully")
     rank = comm.get().get_rank()
 
     tensor_size = 4
@@ -63,13 +75,14 @@ def mul():
 @task("linreg")
 def linreg():
     init()
-
+    logging.debug("Crypten initialized successfully")
+    config.validate_paths()
     # Создаём mpc-тензоры
     X_train_enc = crypten.load_from_party(config.X_TRAIN_PATH, src=0)
     X_test_enc  = crypten.load_from_party(config.X_TEST_PATH, src=0)
     y_train_enc = crypten.load_from_party(config.Y_TRAIN_PATH, src=1)
     y_test_enc  = crypten.load_from_party(config.Y_TEST_PATH, src=1)
-
+    logging.debug("Starting linreg function")
     # Модель
     class LinearModel(nn.Module):
         def __init__(self, input_dim):
